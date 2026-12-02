@@ -162,6 +162,27 @@ Start with `allEnrichments.tsv` for exact values, then use the beeswarm to compa
 
 ![UniBind enrichment ranking plot](img/Unibind_enrichment_ranking.png)
 
+### Output directory after a successful run
+
+```text
+results/
+└── unibind_robust/
+    ├── allEnrichments.tsv
+    ├── lolaLocResults.RDS
+    ├── cell_summary
+    ├── allEnrichments_swarm.pdf
+    ├── allEnrichments_swarm.pdf.png
+    ├── all_enrichment_beeswarmplot.png
+    ├── all_enrichment_beeswarmplot.pdf
+    ├── all_enrichment_interactive_beeswarmplot.html
+    ├── Unibind_enrichment_ranking.png
+    ├── Unibind_enrichment_interactive_ranking.html
+    ├── col_<TF>.tsv
+    └── success
+```
+
+`allEnrichments.tsv` contains the complete enrichment table. Files named `col_<TF>.tsv` contain the results separated by TF collection. The `success` file is an empty marker written after the workflow completes successfully.
+
 ### Reference dataset
 
 Fleischer T, Tekpli X, Mathelier A, et al. **DNA methylation at enhancers identifies distinct breast cancer lineages.** *Nature Communications* 8, 1379 (2017).
