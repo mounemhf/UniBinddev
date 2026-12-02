@@ -58,8 +58,6 @@ Zenodo record `4161027` contains 34 RDS files: 17 TFBS databases and 17 universe
 
 For advanced setup, `--record`, `--file`, and `--output-dir` can override the Zenodo record, exact RDS filename, or local data directory.
 
-The current validated analysis workflow is limited to the human hg38 robust collection. Other databases can be downloaded, but analysis support for additional species should be validated separately.
-
 ## Input
 
 Provide two BED files:
@@ -124,15 +122,30 @@ Open the interactive HTML files in a browser and hover over points to inspect in
 
 Interactive HTML uses `plotly::partial_bundle` to keep each plot in one self-contained file while including only necessary Plotly components. This reduces HTML size without changing enrichment results or interactive tooltips.
 
-## Validation
+## Validation example
 
 The Fleischer example was used to validate the workflow on macOS ARM64 and Linux AMD64. It produced 4,166 dataset rows with zero mismatches for support, p-values, and odds ratios when compared with the webtool-validated result. Static and interactive plots were also generated. Additional species and operating systems should be validated separately.
 
-## Limitations
+### Example enrichment results
 
-- The current package exposes only `oneSetBg` with the human robust hg38 collection.
-- The background must be chosen by the user. An unsuitable background can produce misleading enrichment.
-- The wrapper does not provide an explicit FDR option. Raw rankings must not be described as FDR-adjusted findings.
-- Species and assembly cannot be identified reliably from BED coordinates alone. Users must choose matching reference data.
-- T2T-CHM13 and other assemblies require a matching database or a carefully validated conversion. LiftOver is not included.
-- Reference experiments may come from different cell types or treatments. Enrichment does not prove binding, target genes, regulation, or cofactor recruitment in the user's cells.
+These are the first three rows in the validated `allEnrichments.tsv` output:
+
+| Dataset | Cell type | Collection | Support | pValueLog | Odds ratio |
+|---|---|---|---:|---:|---:|
+| dbSet 1647 | NA | FOXA1 | 587 | 288.894961605688 | 8.88522808541762 |
+| dbSet 1681 | MCF7 | FOXA1 | 415 | 273.033248397142 | 13.1224955673179 |
+| dbSet 1642 | MCF7 | FOXA1 | 405 | 270.424886929208 | 13.4216446267903 |
+
+`support` is the number of query regions overlapping the reference TFBS dataset. `pValueLog` is the negative log10-transformed Fisher p-value, so a higher value means a smaller p-value. `oddsRatio` describes the strength of the enrichment. The cell type and other metadata identify the reference experiment.
+
+### Presenting the plots
+
+| Output | What to show |
+|---|---|
+| `allEnrichments_swarm.pdf.png` | All reference datasets distributed by collection. The x-axis shows TFBS datasets and the y-axis shows `-log10(p-value)`. |
+| `all_enrichment_beeswarmplot.png` | The leading TF collections, with one point per reference experiment. Higher points have smaller p-values. |
+| `Unibind_enrichment_ranking.png` | P-value rank on the x-axis and significance on the y-axis, useful for comparing leading results with weaker associations. |
+| `all_enrichment_interactive_beeswarmplot.html` | Hover over points to inspect TF, significance, cell type, and treatment. |
+| `Unibind_enrichment_interactive_ranking.html` | Inspect ranked datasets and their metadata interactively. |
+
+Start with `allEnrichments.tsv` for exact values, then use the beeswarm to compare the leading TF collections and the ranking plot to show the full distribution. Open the HTML files in a browser to inspect individual reference experiments.
