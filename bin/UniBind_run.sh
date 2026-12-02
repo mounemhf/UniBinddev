@@ -137,7 +137,7 @@ validate_bed "$BACKGROUND" "Background"
 if [ ! -s "$DB" ]; then
     echo "Reference database not found: $DB" >&2
     echo "Download it before running the analysis:" >&2
-    echo "  pixi run unibind-setup --record ${UNIBIND_ZENODO_RECORD:-4161027} --file $(basename "$DB") --output-dir $(dirname "$DB")" >&2
+    echo "  pixi run unibind-setup --species $SPECIES --assembly $ASSEMBLY --collection $COLLECTION --output-dir $(dirname "$DB")" >&2
     exit 1
 fi
 
