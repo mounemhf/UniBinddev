@@ -56,7 +56,7 @@ Zenodo record `4161027` contains 34 RDS files: 17 TFBS databases and 17 universe
 | `scerevisiae` | `R64-1-1` | `R64-1-1_robust_UniBind_LOLA.RDS` | `R64-1-1_permissive_UniBind_LOLA.RDS` |
 | `spombe` | `ASM294v2` | Not available | `ASM294v2_permissive_UniBind_LOLA.RDS` |
 
-Use `--output-dir` to choose the local directory where the database is downloaded.
+By default, databases are stored in the `data/` directory. Use `--output-dir` to choose a different local directory for downloaded databases.
 
 ## Input
 
