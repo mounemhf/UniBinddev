@@ -162,26 +162,45 @@ Start with `allEnrichments.tsv` for exact values, then use the beeswarm to compa
 
 ![UniBind enrichment ranking plot](img/Unibind_enrichment_ranking.png)
 
-### Output directory after a successful run
+### Project structure and generated files
 
 ```text
-results/
-└── unibind_robust/
-    ├── allEnrichments.tsv
-    ├── lolaLocResults.RDS
-    ├── cell_summary
-    ├── allEnrichments_swarm.pdf
-    ├── allEnrichments_swarm.pdf.png
-    ├── all_enrichment_beeswarmplot.png
-    ├── all_enrichment_beeswarmplot.pdf
-    ├── all_enrichment_interactive_beeswarmplot.html
-    ├── Unibind_enrichment_ranking.png
-    ├── Unibind_enrichment_interactive_ranking.html
-    ├── col_<TF>.tsv
-    └── success
+unibind_raw_project/
+├── README.md
+├── .gitignore
+├── pixi.toml
+├── pixi.lock
+├── bin/
+│   ├── UniBind_run.sh
+│   ├── UniBind_setup.sh
+│   ├── UniBind_enrich.sh
+│   ├── UniBind_enrichment_swarmplot.R
+│   ├── lola.R
+│   └── zenodo_fetch
+├── img/
+│   ├── allEnrichments_swarm.pdf.png
+│   ├── Unibind_enrichment_beeswarmplot.png
+│   └── Unibind_enrichment_ranking.png
+├── .pixi/                         # dependency environment created by Pixi
+├── data/                          # database downloaded by unibind-setup
+│   └── hg38_robust_UniBind_LOLA.RDS
+└── results/                       # outputs created by unibind-enrich
+    └── unibind_robust/
+        ├── allEnrichments.tsv
+        ├── lolaLocResults.RDS
+        ├── cell_summary
+        ├── allEnrichments_swarm.pdf
+        ├── allEnrichments_swarm.pdf.png
+        ├── all_enrichment_beeswarmplot.png
+        ├── all_enrichment_beeswarmplot.pdf
+        ├── all_enrichment_interactive_beeswarmplot.html
+        ├── Unibind_enrichment_ranking.png
+        ├── Unibind_enrichment_interactive_ranking.html
+        ├── col_<TF>.tsv
+        └── success
 ```
 
-`allEnrichments.tsv` contains the complete enrichment table. Files named `col_<TF>.tsv` contain the results separated by TF collection. The `success` file is an empty marker written after the workflow completes successfully.
+The `bin/` directory contains the executable workflow scripts. `img/` contains the example figures. `.pixi/`, `data/`, and `results/` are generated when the tool is installed and run, and are not included in the repository. `allEnrichments.tsv` contains the complete enrichment table, while `col_<TF>.tsv` files contain results separated by TF collection. The `success` file is an empty marker written after successful completion.
 
 ### Reference dataset
 
