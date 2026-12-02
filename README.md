@@ -149,3 +149,21 @@ These are the first three rows in the validated `allEnrichments.tsv` output:
 | `Unibind_enrichment_interactive_ranking.html` | Inspect ranked datasets and their metadata interactively. |
 
 Start with `allEnrichments.tsv` for exact values, then use the beeswarm to compare the leading TF collections and the ranking plot to show the full distribution. Open the HTML files in a browser to inspect individual reference experiments.
+
+### Distributed swarm plot
+
+![Distributed UniBind swarm plot](img/allEnrichments_swarm.pdf.png)
+
+### Beeswarm plot
+
+![UniBind enrichment beeswarm plot](img/Unibind_enrichment_beeswarmplot.png)
+
+### Ranking plot
+
+![UniBind enrichment ranking plot](img/Unibind_enrichment_ranking.png)
+
+### Reference dataset
+
+Fleischer T, Tekpli X, Mathelier A, et al. **DNA methylation at enhancers identifies distinct breast cancer lineages.** *Nature Communications* 8, 1379 (2017).
+
+DOI: [10.1038/s41467-017-00510-x](https://doi.org/10.1038/s41467-017-00510-x)
