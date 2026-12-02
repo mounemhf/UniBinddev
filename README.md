@@ -1,0 +1,138 @@
+# UniBind Enrichment
+
+This package runs UniBind `oneSetBg` enrichment from the command line. It asks which reference transcription factor binding site (TFBS) datasets overlap a query region set more often than expected relative to a background.
+
+UniBind provides TFBS datasets derived from public ChIP-seq experiments. LOLA compares these datasets with the query and background using region overlaps and Fisher exact tests. The result is an enrichment association, not proof of TF binding or regulation in the user's cells.
+
+For background information, see the [UniBind publication](https://doi.org/10.1186/s12864-021-07760-6) and the [UniBind enrichment documentation](https://unibind.uio.no/enrichment/).
+
+## Requirements
+
+- macOS ARM64 or Linux AMD64
+- [Pixi](https://pixi.sh)
+- Internet access for dependency installation and the initial database download
+- Query and background BED files selected by the user
+
+The example workflow has been tested on macOS ARM64 and Linux AMD64.
+
+## Installation and database setup
+
+Install the exact package versions recorded in `pixi.lock`:
+
+```bash
+pixi install --locked
+```
+
+Download or verify a reference database by explicitly selecting the species, assembly, and collection. For example:
+
+```bash
+pixi run unibind-setup \
+  --species human \
+  --assembly hg38 \
+  --collection robust
+```
+
+`pixi install` prepares the software environment. `unibind-setup` prepares the reference data. These steps are separate so the database can be checked or updated before analysis.
+
+`unibind-enrich` never downloads reference data. If the selected database is missing, it stops with a message suggesting the appropriate `unibind-setup` command. This makes downloads explicit and allows analysis with previously prepared data.
+
+For the human hg38 robust example, the database is `data/hg38_robust_UniBind_LOLA.RDS` from Zenodo record `4161027`. It is approximately 0.8 GB. Later runs reuse the local file when its size and MD5 checksum match the Zenodo metadata.
+
+Use `pixi run unibind-setup --list` to list TFBS databases already downloaded in the data directory.
+
+### Available databases
+
+Zenodo record `4161027` contains 34 RDS files: 17 TFBS databases and 17 universe files. For `oneSetBg`, only the selected TFBS database is needed.
+
+| Species key | Assembly | Robust database | Permissive database |
+|---|---|---|---|
+| `human` | `hg38` | `hg38_robust_UniBind_LOLA.RDS` | `hg38_permissive_UniBind_LOLA.RDS` |
+| `mouse` | `mm10` | `mm10_robust_UniBind_LOLA.RDS` | `mm10_permissive_UniBind_LOLA.RDS` |
+| `rat` | `Rnor_6.0` | `Rnor_6.0_robust_UniBind_LOLA.RDS` | `Rnor_6.0_permissive_UniBind_LOLA.RDS` |
+| `zebrafish` | `GRCz11` | `GRCz11_robust_UniBind_LOLA.RDS` | `GRCz11_permissive_UniBind_LOLA.RDS` |
+| `drosophila` | `dm6` | `dm6_robust_UniBind_LOLA.RDS` | `dm6_permissive_UniBind_LOLA.RDS` |
+| `celegans` | `WBcel235` | `WBcel235_robust_UniBind_LOLA.RDS` | `WBcel235_permissive_UniBind_LOLA.RDS` |
+| `arabidopsis` | `TAIR10` | `TAIR10_robust_UniBind_LOLA.RDS` | `TAIR10_permissive_UniBind_LOLA.RDS` |
+| `scerevisiae` | `R64-1-1` | `R64-1-1_robust_UniBind_LOLA.RDS` | `R64-1-1_permissive_UniBind_LOLA.RDS` |
+| `spombe` | `ASM294v2` | Not available | `ASM294v2_permissive_UniBind_LOLA.RDS` |
+
+For advanced setup, `--record`, `--file`, and `--output-dir` can override the Zenodo record, exact RDS filename, or local data directory.
+
+The current validated analysis workflow is limited to the human hg38 robust collection. Other databases can be downloaded, but analysis support for additional species should be validated separately.
+
+## Input
+
+Provide two BED files:
+
+1. Query regions: the regions to interpret.
+2. Background regions: the regions that were tested or could have been selected in the experiment.
+
+Both files must use the same assembly as the selected database. Every query region should overlap a background region. A background that represents the measured or tested regions is recommended.
+
+Before starting R, the command checks that both files exist, are readable, contain regions, and have valid start and end coordinates. Query and background paths must be provided explicitly.
+
+## Run an analysis
+
+Replace `query.bed` and `background.bed` with your input paths:
+
+```bash
+pixi run unibind-enrich oneSetBg \
+  --database unibind \
+  --species human \
+  --assembly hg38 \
+  --collection robust \
+  query.bed \
+  background.bed \
+  results/unibind_robust
+```
+
+The arguments after the options are the query BED, background BED, and output directory. Database, species, assembly, and collection are required.
+
+For the Fleischer example, the analysis tests 4,166 reference datasets. FOXA1, GATA3, ESR1, GATA2 and AR appear among the leading TF collections. This agrees with the published breast-cancer example, but enrichment remains a statistical association.
+
+## Output
+
+The output directory contains:
+
+| File | Meaning |
+|---|---|
+| `allEnrichments.tsv` | Complete enrichment table with statistics and reference metadata |
+| `col_<TF>.tsv` | Results separated by TF collection |
+| `lolaLocResults.RDS` | Enrichment results as an R object |
+| `cell_summary` | Unique cell-type values in the result table |
+| `allEnrichments_swarm.pdf` and `allEnrichments_swarm.pdf.png` | Distributed swarm plot with TFBS dataset names on the x-axis |
+| `all_enrichment_beeswarmplot.png` and `.pdf` | Static beeswarm figures for the top TF collections |
+| `Unibind_enrichment_ranking.png` | Static ranking figure |
+| `all_enrichment_interactive_beeswarmplot.html` | Interactive beeswarm with metadata in point tooltips |
+| `Unibind_enrichment_interactive_ranking.html` | Interactive ranking with TF and metadata in point tooltips |
+| `success` or `failed` | Workflow status marker |
+
+Important columns in `allEnrichments.tsv` include:
+
+| Column | Meaning |
+|---|---|
+| `collection` | TF or collection name |
+| `support` | Number of query regions overlapping the reference dataset |
+| `pValueLog` | Negative log10-transformed Fisher p-value |
+| `oddsRatio` | Enrichment effect estimate |
+| `b`, `c`, `d` | Other cells of the Fisher contingency table |
+| `rnkPV`, `rnkOR`, `rnkSup` | Ranks by p-value, odds ratio and support |
+| `cellType`, `tissue`, `treatment` | Biological context of the reference experiment |
+| `dataSource`, `filename` | Reference provenance |
+
+Open the interactive HTML files in a browser and hover over points to inspect individual reference datasets. Exact values should be taken from `allEnrichments.tsv` because plot labels are rounded.
+
+Interactive HTML uses `plotly::partial_bundle` to keep each plot in one self-contained file while including only necessary Plotly components. This reduces HTML size without changing enrichment results or interactive tooltips.
+
+## Validation
+
+The Fleischer example was used to validate the workflow on macOS ARM64 and Linux AMD64. It produced 4,166 dataset rows with zero mismatches for support, p-values, and odds ratios when compared with the webtool-validated result. Static and interactive plots were also generated. Additional species and operating systems should be validated separately.
+
+## Limitations
+
+- The current package exposes only `oneSetBg` with the human robust hg38 collection.
+- The background must be chosen by the user. An unsuitable background can produce misleading enrichment.
+- The wrapper does not provide an explicit FDR option. Raw rankings must not be described as FDR-adjusted findings.
+- Species and assembly cannot be identified reliably from BED coordinates alone. Users must choose matching reference data.
+- T2T-CHM13 and other assemblies require a matching database or a carefully validated conversion. LiftOver is not included.
+- Reference experiments may come from different cell types or treatments. Enrichment does not prove binding, target genes, regulation, or cofactor recruitment in the user's cells.

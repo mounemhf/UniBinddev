@@ -1,0 +1,32 @@
+[workspace]
+name = "unibind-enrichment"
+description = "Local UniBind enrichment with a cached robust reference database"
+channels = ["conda-forge", "bioconda"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+bedtools = "*"
+python = "3.10.*"
+requests = "*"
+r-base = "*"
+"r-data.table" = "*"
+r-dplyr = "*"
+r-ggbeeswarm = "*"
+r-ggplot2 = "*"
+r-htmlwidgets = "*"
+r-optparse = "*"
+r-plotly = "*"
+r-rcolorbrewer = "*"
+bioconductor-genomicranges = "*"
+bioconductor-lola = "*"
+
+[activation.env]
+R_HOME = "${PIXI_PROJECT_ROOT}/.pixi/envs/default/lib/R"
+R_SHARE_DIR = "${PIXI_PROJECT_ROOT}/.pixi/envs/default/lib/R/share"
+R_INCLUDE_DIR = "${PIXI_PROJECT_ROOT}/.pixi/envs/default/lib/R/include"
+R_DOC_DIR = "${PIXI_PROJECT_ROOT}/.pixi/envs/default/lib/R/doc"
+UNIBIND_R = "${PIXI_PROJECT_ROOT}/.pixi/envs/default/lib/R/bin/exec/R"
+
+[tasks]
+unibind-setup = "bash bin/UniBind_setup.sh"
+unibind-enrich = "bash bin/UniBind_run.sh"
