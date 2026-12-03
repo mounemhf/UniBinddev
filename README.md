@@ -71,7 +71,7 @@ Before starting R, the command checks that both files exist, are readable, conta
 
 ## Run an analysis
 
-Replace `query.bed` and `background.bed` with your input paths:
+Run the included Fleischer example:
 
 ```bash
 pixi run unibind-enrich oneSetBg \
@@ -79,12 +79,12 @@ pixi run unibind-enrich oneSetBg \
   --species human \
   --assembly hg38 \
   --collection robust \
-  query.bed \
-  background.bed \
+  data/example_Fleischer_et_al/clusterA_200bp_hg38.bed \
+  data/example_Fleischer_et_al/450k_probes_hg38_200bp.bed \
   results/unibind_robust
 ```
 
-The arguments after the options are the query BED, background BED, and output directory. Database, species, assembly, and collection are required.
+The arguments after the options are the query BED, background BED, and output directory. Database, species, assembly, and collection are required. For your own analysis, replace the two example paths with `query.bed` and `background.bed`.
 
 For the Fleischer example, the analysis tests 4,166 reference datasets. FOXA1, GATA3, ESR1, GATA2 and AR appear among the leading TF collections. This agrees with the published breast-cancer example, but enrichment remains a statistical association.
 
@@ -184,7 +184,10 @@ unibind_raw_project/
 │   ├── Unibind_enrichment_beeswarmplot.png
 │   └── Unibind_enrichment_ranking.png
 ├── .pixi/                         # dependency environment created by Pixi
-├── data/                          # database downloaded by unibind-setup
+├── data/                          # downloaded database and bundled example inputs
+│   ├── example_Fleischer_et_al/
+│   │   ├── clusterA_200bp_hg38.bed
+│   │   └── 450k_probes_hg38_200bp.bed
 │   └── hg38_robust_UniBind_LOLA.RDS
 └── results/                       # outputs created by unibind-enrich
     └── unibind_robust/
@@ -202,7 +205,7 @@ unibind_raw_project/
         └── success
 ```
 
-The `bin/` directory contains the executable workflow scripts. `img/` contains the example figures. `.pixi/`, `data/`, and `results/` are generated when the tool is installed and run, and are not included in the repository. `allEnrichments.tsv` contains the complete enrichment table, while `col_<TF>.tsv` files contain results separated by TF collection. The `success` file is an empty marker written after successful completion.
+The `bin/` directory contains the executable workflow scripts. `img/` contains the example figures. `data/` contains the bundled example BED files and the database downloaded by `unibind-setup`. `.pixi/` and `results/` are generated when the tool is installed and run, and are not included in the repository. `allEnrichments.tsv` contains the complete enrichment table, while `col_<TF>.tsv` files contain results separated by TF collection. The `success` file is an empty marker written after successful completion.
 
 ### Reference dataset
 
