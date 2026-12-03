@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2026 University of Oslo
+# SPDX-FileContributor: Mounem Houf <mounemhf10@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 # Run oneSetBg with a previously downloaded reference database.
 # This command validates inputs but never downloads reference data.
+#
+# Contributors:
+# - UniBind contributors: original enrichment workflow
+# - Mounem Houf: reference selection and input validation
 
 set -euo pipefail
 THISDIR=$(cd "$(dirname "$0")" && pwd)

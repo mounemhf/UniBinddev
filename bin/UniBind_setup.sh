@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2026 University of Oslo
+# SPDX-FileContributor: Mounem Houf <mounemhf10@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 # Download or verify a UniBind LOLA database before running an analysis.
 # Species, assembly and collection must be selected explicitly. Use --list for downloaded databases.
+#
+# Contributors:
+# - UniBind contributors: original reference database and workflow
+# - Mounem Houf: species-aware download, caching and validation
+# - Ieva Rauluseviciute: review and setup recommendations
 
 set -euo pipefail
 THISDIR=$(cd "$(dirname "$0")" && pwd)
@@ -99,5 +108,5 @@ fi
 
 FILENAME="${ASSEMBLY}_${COLLECTION}_UniBind_LOLA.RDS"
 mkdir -p "$OUTPUT_DIR"
-python3 "$THISDIR/zenodo_fetch" "$RECORD" -f "$FILENAME" -o "$OUTPUT_DIR"
+python3 "$THISDIR/zenodo_fetch.py" "$RECORD" -f "$FILENAME" -o "$OUTPUT_DIR"
 echo "UniBind database ready: $OUTPUT_DIR/$FILENAME"

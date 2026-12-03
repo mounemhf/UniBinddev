@@ -150,15 +150,11 @@ These are the first three rows in the validated `allEnrichments.tsv` output:
 | `all_enrichment_interactive_beeswarmplot.html` | Hover over points to inspect TF, significance, cell type, and treatment. |
 | `Unibind_enrichment_interactive_ranking.html` | Inspect ranked datasets and their metadata interactively. |
 
-Start with `allEnrichments.tsv` for exact values, then use the beeswarm to compare the leading TF collections and the ranking plot to show the full distribution. Open the HTML files in a browser to inspect individual reference experiments.
+Start with `allEnrichments.tsv` for exact values, then use the distributed swarm to compare TF collections and the ranking plot to show the full distribution. Open the HTML files in a browser to inspect individual reference experiments.
 
 ### Distributed swarm plot
 
 ![Distributed UniBind swarm plot](img/allEnrichments_swarm.pdf.png)
-
-### Beeswarm plot
-
-![UniBind enrichment beeswarm plot](img/Unibind_enrichment_beeswarmplot.png)
 
 ### Ranking plot
 
@@ -178,7 +174,7 @@ unibind_raw_project/
 │   ├── UniBind_enrich.sh
 │   ├── UniBind_enrichment_swarmplot.R
 │   ├── lola.R
-│   └── zenodo_fetch
+│   └── zenodo_fetch.py
 ├── img/
 │   ├── allEnrichments_swarm.pdf.png
 │   ├── Unibind_enrichment_beeswarmplot.png

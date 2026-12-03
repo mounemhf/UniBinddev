@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 
-# SPDX-FileCopyrightText: 2021 University of Oslo
+# SPDX-FileCopyrightText: 2021-2026 University of Oslo
 # SPDX-FileContributor: Paul Boddie <paul.boddie@ncmm.uio.no>
+# SPDX-FileContributor: Mounem Houf <mounemhf10@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
@@ -12,48 +13,46 @@ from getopt import getopt, GetoptError
 from os import makedirs
 from os.path import exists, getsize, join, split
 from time import sleep
-import hashlib, json, os, requests, sys
+import hashlib, os, requests, sys
 
-
-
-# Default site base URL.
 
 BASE_URL = "https://zenodo.org"
-
-# Default chunk size for downloading files.
-
 DEFAULT_CHUNK_SIZE = 64 * 1024
-
-# Default delay between file retrievals.
-
 DEFAULT_DELAY_IN_SECONDS = 5
-
-# Recognised media types.
-
 json_format = "application/json"
 
 
-
-# HTTP-related functions.
-
 def download(url, pathname, chunk_size):
+    """Download a URL to a local file using streamed chunks.
 
-    "Download the content from 'url' to the file with the given 'pathname'."
+    Args:
+        url: File download URL.
+        pathname: Destination file path.
+        chunk_size: Number of bytes read in each chunk.
+
+    Returns:
+        None.
+    """
 
     with open(pathname, "wb") as f:
         with requests.get(url, stream=True) as r:
             for chunk in r.iter_content(chunk_size):
                 f.write(chunk)
 
-def GET(url, params=None, format=json_format):
 
-    """
-    Return the content from 'url' using 'params' and 'format' to configure the
-    request.
+def GET(url, params=None, format=json_format):
+    """Request a URL and return the response in the requested format.
+
+    Args:
+        url: Zenodo API URL.
+        params: Optional dictionary of query parameters.
+        format: Response media type.
+
+    Returns:
+        Parsed JSON content for JSON requests, otherwise response text.
     """
 
     headers = format and {"Accept" : format} or {}
-
     r = requests.get(url, params=params, headers=headers)
     if format == json_format:
         return r.json()
@@ -61,19 +60,20 @@ def GET(url, params=None, format=json_format):
         return r.text
 
 
-
-# Specific functions processing Zenodo data.
-
 def download_files(files, output_dir, filenames=None,
                    chunk_size=DEFAULT_CHUNK_SIZE,
                    delay_in_seconds=DEFAULT_DELAY_IN_SECONDS):
+    """Download missing or changed files and verify their integrity.
 
-    """
-    Using the 'files' metadata, download new or changed files to 'output_dir'.
-    Return whether the files were successfully downloaded.
+    Args:
+        files: File metadata returned by get_file_descriptions.
+        output_dir: Directory where downloaded files are stored.
+        filenames: Optional list restricting which files are downloaded.
+        chunk_size: Number of bytes read in each download chunk.
+        delay_in_seconds: Delay between completed file downloads.
 
-    If 'filenames' is a non-empty list, only the indicated files will be
-    downloaded.
+    Returns:
+        True when all selected files are present and valid, otherwise False.
     """
 
     output_dir = output_dir or os.curdir
@@ -91,17 +91,11 @@ def download_files(files, output_dir, filenames=None,
         if filenames and not filename in filenames:
             continue
 
-        # Determine the output path for the file.
-
         pathname = join(output_dir, filename)
-
-        # Check for missing or changed files.
 
         if not existing_download(pathname, checksum, size):
             print("Fetching %s..." % url, file=sys.stderr)
             download(url, pathname, chunk_size)
-
-            # Test again.
 
             if not existing_download(pathname, checksum, size):
                 return False
@@ -110,15 +104,31 @@ def download_files(files, output_dir, filenames=None,
 
     return True
 
-def existing_download(pathname, checksum, size):
 
-    "Return if 'pathname' exists having the given 'checksum' and 'size'."
+def existing_download(pathname, checksum, size):
+    """Check an existing file against the expected MD5 checksum and size.
+
+    Args:
+        pathname: Local file path.
+        checksum: Expected MD5 checksum.
+        size: Expected file size in bytes.
+
+    Returns:
+        True if the file exists and both checks match, otherwise False.
+    """
 
     return exists(pathname) and md5sum(pathname) == checksum and getsize(pathname) == size
 
-def get_file_descriptions(response):
 
-    "Return file descriptions from the 'response' structure."
+def get_file_descriptions(response):
+    """Extract file download metadata from a Zenodo record response.
+
+    Args:
+        response: Parsed JSON response from the Zenodo records API.
+
+    Returns:
+        A list of dictionaries containing checksum, filename, size and URL.
+    """
 
     files = []
 
@@ -135,22 +145,34 @@ def get_file_descriptions(response):
 
     return files
 
-def show_files(files):
 
-    "Show the names of the given 'files'."
+def show_files(files):
+    """Print one filename per line.
+
+    Args:
+        files: File metadata returned by get_file_descriptions.
+
+    Returns:
+        None.
+    """
 
     for file in files:
-        filename = file["filename"]
-        print(filename)
+        print(file["filename"])
+
 
 def md5sum(pathname):
+    """Calculate the MD5 checksum of a file.
 
-    "Return the hexdigest of the MD5 checksum for the contents of 'pathname'."
+    Args:
+        pathname: Local file path.
+
+    Returns:
+        The MD5 checksum as a hexadecimal string.
+    """
 
     with open(pathname, "rb") as f:
         m = hashlib.md5(f.read())
         return m.hexdigest()
-
 
 
 help_text = """\
@@ -174,14 +196,18 @@ The -d or --delay option sets the delay between file retrievals in seconds. The
 default is 5 seconds. The value must be zero or greater.
 """
 
-# Main program.
 
 def main(args):
-    """Parse arguments and list or download files from a Zenodo record."""
+    """Parse command-line arguments and list or download a Zenodo record.
+
+    Args:
+        args: Command-line arguments, normally sys.argv.
+
+    Returns:
+        None.
+    """
 
     progname = split(args[0])[-1]
-
-    # Check the program arguments and exit with help if appropriate.
 
     try:
         record_id = args[1]
@@ -189,11 +215,9 @@ def main(args):
         print(help_text % progname, file=sys.stderr)
         sys.exit(1)
 
-    # Test for options.
-
     try:
-        args, long_args = getopt(args[2:], "f:lo:c:d:",
-                                 ["chunk-size=", "delay="])
+        args, _ = getopt(args[2:], "f:lo:c:d:",
+                         ["chunk-size=", "delay="])
     except GetoptError as exc:
         print("Invalid options: %s" % exc, file=sys.stderr)
         sys.exit(1)
@@ -205,24 +229,12 @@ def main(args):
     delay_in_seconds = DEFAULT_DELAY_IN_SECONDS
 
     for arg, value in args:
-
-        # Obtain filenames.
-
         if arg == "-f":
             filenames.append(value)
-
-        # Test for showing the files.
-
         elif arg == "-l":
             show_only = True
-
-        # Obtain the optional output directory.
-
         elif arg == "-o":
             output_dir = value
-
-        # Obtain optional download settings.
-
         elif arg in ("-c", "--chunk-size"):
             try:
                 chunk_size = int(value) * 1024
@@ -231,7 +243,6 @@ def main(args):
             except ValueError:
                 print("Chunk size must be a positive integer in KiB.", file=sys.stderr)
                 sys.exit(1)
-
         elif arg in ("-d", "--delay"):
             try:
                 delay_in_seconds = float(value)
@@ -241,22 +252,16 @@ def main(args):
                 print("Delay must be a number greater than or equal to zero.", file=sys.stderr)
                 sys.exit(1)
 
-    # Obtain the metadata for the indicated record and for the stored files.
-
     response = GET("%s/api/records/%s" % (BASE_URL, record_id))
     files = get_file_descriptions(response)
 
-    # Only show files if requested.
-
     if show_only:
         show_files(files)
-
-    # Download any new or different files.
-
     elif not download_files(files, output_dir, filenames, chunk_size,
                             delay_in_seconds):
         print("Some files were not successfully downloaded.", file=sys.stderr)
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main(sys.argv)

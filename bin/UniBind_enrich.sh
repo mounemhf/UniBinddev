@@ -1,9 +1,10 @@
 #!/bin/sh
 
-# SPDX-FileCopyrightText: 2019-2022 University of Oslo
+# SPDX-FileCopyrightText: 2019-2026 University of Oslo
 # SPDX-FileContributor: Paul Boddie <paul.boddie@ncmm.uio.no>
 # SPDX-FileContributor: jaimicore <jcastro@lcg.unam.mx>
 # SPDX-FileContributor: Anthony Mathelier <anthony.mathelier@ncmm.uio.no>
+# SPDX-FileContributor: Mounem Houf <mounemhf10@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Prepare BED inputs, run oneSetBg enrichment, and create result summaries.
@@ -59,7 +60,7 @@ bedtools sort -i "$INPUT_BED" | bedtools merge -i stdin > "$tmpin"
 bedtools sort -i "$BACKGROUND_BED" | bedtools merge -i stdin > "$tmpbg"
 
 if "$R_EXEC" --silent --slave --vanilla -f "$THISDIR/lola.R" \
-     --args "$LOLA_DB" "$tmpin" "$tmpbg" "$OUTPUT_DIR"; then
+     --args --loladb "$LOLA_DB" --inputbed "$tmpin" --universebed "$tmpbg" --outputfolder "$OUTPUT_DIR"; then
     plot "$OUTPUT_DIR"
     cell_summary "$OUTPUT_DIR"
     STATUS=0

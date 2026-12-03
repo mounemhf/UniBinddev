@@ -1,11 +1,14 @@
 ## UniBind_enrichment_swarmplot.R
-## Original source: https://bitbucket.org/CBGR/unibind_enrichment/src/master/bin/UniBind_enrichment_swarmplot.R
-## Plotting updates: https://bitbucket.org/CBGR/tfmecan_methylation/src/dev/bin/unibind_enrichement_bin/UniBind_enrichment_swarmplot.R
+## SPDX-FileCopyrightText: 2026 University of Oslo
+## SPDX-FileContributor: UniBind contributors
+## SPDX-FileContributor: Ieva Rauluseviciute
+## SPDX-FileContributor: Mounem Houf <mounemhf10@gmail.com>
+## SPDX-License-Identifier: GPL-3.0-or-later
 ##
-## Contributors:
-## - UniBind contributors: original plotting workflow
-## - Ieva Rauluseviciute: updated beeswarm and ranked-scatter plotting
-## - Mounem Houf: integration into the focused oneSetBg workflow
+## Changes:
+## - Ascending beeswarm placement and removal of groupOnX
+## - Static and interactive figures generated in R
+## - Full-DPI output-size optimization and partial Plotly bundles
 ##
 ## Purpose : Generate beeswarm and ranked-scatter plots from a UniBind LOLA
 ##           enrichment table (allEnrichments.tsv).
@@ -21,6 +24,8 @@
 ##           Unibind_enrichment_ranking.png
 ##           Unibind_enrichment_interactive_ranking.html
 
+## 1. Load packages and read input
+
 required.libraries <- c("data.table",
                         "dplyr",
                         "ggbeeswarm",
@@ -34,6 +39,8 @@ for (lib in required.libraries) {
 }
 
 options(stringsAsFactors = FALSE, scipen = 999)
+
+## 2. Read arguments and prepare shared plotting data
 
 option_list <- list(
     make_option(c("-t", "--unibind_enrichment_table"), type = "character", default = NULL,
@@ -74,6 +81,8 @@ names(cell.type.colors) <- unique(enrichment.tab$cellType)
 
 setwd(out.folder)
 
+## 3. Generate static and interactive beeswarm plots
+
 unibind.top10.enriched.TFs <- enrichment.tab %>%
     dplyr::filter(TF_name != "NS") %>%
     dplyr::filter(TF_name != "Other") %>%
@@ -106,6 +115,8 @@ ggsave(plot = unibind.top10.enriched.TFs.2,
        filename = "all_enrichment_beeswarmplot.pdf",
        device = "pdf",
        useDingbats = FALSE)
+
+## 4. Generate the distributed swarm plot
 
 ## Recreate the distributed hue swarms from the original Python implementation
 static.tab <- enrichment.tab
@@ -150,6 +161,8 @@ unibind.enrichment.plot <- plotly::partial_bundle(ggplotly(unibind.top10.enriche
                                     tooltip = c("x", "y", "cellType", "treatment")))
 htmlwidgets::saveWidget(widget = unibind.enrichment.plot,
                         file = "all_enrichment_interactive_beeswarmplot.html")
+
+## 5. Generate static and interactive ranking plots
 
 enrichment.tab$TF <- enrichment.tab$collection
 enrichment.tab$TF_name <- factor(enrichment.tab$TF_name, levels = c(top.x.TFs, "Other", "NS"))
