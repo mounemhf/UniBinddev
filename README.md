@@ -122,6 +122,8 @@ Open the interactive HTML files in a browser and hover over points to inspect in
 
 Interactive HTML uses `plotly::partial_bundle` to keep each plot in one self-contained file while including only necessary Plotly components. This reduces HTML size without changing enrichment results or interactive tooltips.
 
+PNG previews use R's optimized `ragg` encoder at 300 dpi. The dense point layer in the distributed swarm PDF is rasterized at 300 dpi while axes and labels remain vector-based. The beeswarm PDF stays fully vector-based because rasterization made it larger. These settings reduce file size without lowering resolution or changing enrichment results.
+
 ## Validation example
 
 The Fleischer example was used to validate the workflow on macOS ARM64 and Linux AMD64. It produced 4,166 dataset rows with zero mismatches for support, p-values, and odds ratios when compared with the webtool-validated result. Static and interactive plots were also generated. Additional species and operating systems should be validated separately.

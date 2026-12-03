@@ -19,6 +19,8 @@ r-plotly = "*"
 r-rcolorbrewer = "*"
 bioconductor-genomicranges = "*"
 bioconductor-lola = "*"
+r-ggrastr = ">=1.0.3,<2"
+r-ragg = ">=1.5.2,<2"
 
 [activation.env]
 R_HOME = "${PIXI_PROJECT_ROOT}/.pixi/envs/default/lib/R"

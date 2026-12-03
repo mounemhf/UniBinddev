@@ -100,10 +100,12 @@ unibind.top10.enriched.TFs.2 <- unibind.top10.enriched.TFs +
 
 ggsave(plot = unibind.top10.enriched.TFs.2,
        filename = "all_enrichment_beeswarmplot.png",
-       device = "png")
+       device = ragg::agg_png,
+       dpi = 300)
 ggsave(plot = unibind.top10.enriched.TFs.2,
        filename = "all_enrichment_beeswarmplot.pdf",
-       device = "pdf")
+       device = "pdf",
+       useDingbats = FALSE)
 
 ## Recreate the distributed hue swarms from the original Python implementation
 static.tab <- enrichment.tab
@@ -119,8 +121,8 @@ names(static.colors)[names(static.colors) == "NS"] <- "N.S."
 
 set.seed(42)
 static.swarm <- ggplot(static.tab, aes(x = collection, y = pValueLog, colour = collection)) +
-    geom_jitter(size = 1.5,
-                position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.8)) +
+    ggrastr::rasterise(geom_jitter(size = 1.5,
+                position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.8)), dpi = 300) +
     scale_colour_manual(values = static.colors, name = NULL) +
     scale_x_discrete(limits = c(top.x.TFs, "Other", "N.S.")) +
     theme_bw() +
@@ -134,13 +136,15 @@ ggsave(plot = static.swarm,
        device = "pdf",
        width = 7,
        height = 4.5,
-       units = "in")
+       units = "in",
+       useDingbats = FALSE)
 ggsave(plot = static.swarm,
        filename = "allEnrichments_swarm.pdf.png",
-       device = "png",
+       device = ragg::agg_png,
        width = 7,
        height = 4.5,
-       units = "in")
+       units = "in",
+       dpi = 300)
 
 unibind.enrichment.plot <- plotly::partial_bundle(ggplotly(unibind.top10.enriched.TFs,
                                     tooltip = c("x", "y", "cellType", "treatment")))
@@ -157,7 +161,7 @@ ranked.TF.datasets <- enrichment.tab %>%
                colour = TF_name,
                label = cellType,
                angle = treatment)) +
-    geom_point(size = 2) +
+    ggrastr::rasterise(geom_point(size = 2), dpi = 300) +
     scale_colour_manual(values = class.colors, name = "TF") +
     theme_bw() +
     theme(text = element_text(size = 15),
@@ -168,7 +172,8 @@ ranked.TF.datasets <- enrichment.tab %>%
 
 ggsave(plot = ranked.TF.datasets,
        filename = "Unibind_enrichment_ranking.png",
-       device = "png")
+       device = ragg::agg_png,
+       dpi = 300)
 
 ranked.TF.datasets.plot <- plotly::partial_bundle(ggplotly(ranked.TF.datasets,
                                     tooltip = c("TF", "y", "cellType", "treatment")))
