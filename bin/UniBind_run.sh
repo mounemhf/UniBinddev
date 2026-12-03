@@ -141,4 +141,4 @@ if [ ! -s "$DB" ]; then
     exit 1
 fi
 
-exec "$THISDIR/UniBind_enrich.sh" oneSetBg "$DB" "$QUERY" "$BACKGROUND" "$OUTPUT"
+exec bash "$THISDIR/UniBind_enrich.sh" oneSetBg "$DB" "$QUERY" "$BACKGROUND" "$OUTPUT"

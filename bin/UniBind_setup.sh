@@ -99,5 +99,5 @@ fi
 
 FILENAME="${ASSEMBLY}_${COLLECTION}_UniBind_LOLA.RDS"
 mkdir -p "$OUTPUT_DIR"
-"$THISDIR/zenodo_fetch" "$RECORD" -f "$FILENAME" -o "$OUTPUT_DIR"
+python3 "$THISDIR/zenodo_fetch" "$RECORD" -f "$FILENAME" -o "$OUTPUT_DIR"
 echo "UniBind database ready: $OUTPUT_DIR/$FILENAME"
