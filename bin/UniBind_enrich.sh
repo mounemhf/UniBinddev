@@ -20,6 +20,12 @@ usage() {
 }
 
 cell_summary() {
+    # A pipeline's status is that of its last command, so check the input
+    # explicitly rather than relying on tail to report a missing table.
+    if [ ! -r "$1/allEnrichments.tsv" ]; then
+        echo "Error: cannot read '$1/allEnrichments.tsv' for the cell summary." >&2
+        return 1
+    fi
     tail -n +2 "$1/allEnrichments.tsv" | cut -f "$CellColNum" | sort -u > "$1/cell_summary"
 }
 
@@ -61,14 +67,31 @@ bedtools sort -i "$BACKGROUND_BED" | bedtools merge -i stdin > "$tmpbg"
 
 if "$R_EXEC" --silent --slave --vanilla -f "$THISDIR/lola.R" \
      --args --loladb "$LOLA_DB" --inputbed "$tmpin" --universebed "$tmpbg" --outputfolder "$OUTPUT_DIR"; then
-    plot "$OUTPUT_DIR"
-    cell_summary "$OUTPUT_DIR"
     STATUS=0
+
+    # Run both post-processing steps, but keep the first failure's status.
+    plot "$OUTPUT_DIR"
+    step_status=$?
+    if [ "$step_status" -ne 0 ]; then
+        echo "Error: plotting failed with status $step_status." >&2
+        STATUS=$step_status
+    fi
+
+    cell_summary "$OUTPUT_DIR"
+    step_status=$?
+    if [ "$step_status" -ne 0 ]; then
+        echo "Error: cell summary failed with status $step_status." >&2
+        [ "$STATUS" -eq 0 ] && STATUS=$step_status
+    fi
 else
     STATUS=$?
+    echo "Error: LOLA enrichment failed with status $STATUS." >&2
 fi
 
 rm -f "$tmpin" "$tmpbg"
+
+# Remove markers left by an earlier run so only the current outcome remains.
+rm -f "$OUTPUT_DIR/success" "$OUTPUT_DIR/failed"
 
 if [ "$STATUS" -eq 0 ]; then
     touch "$OUTPUT_DIR/success"

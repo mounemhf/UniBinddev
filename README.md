@@ -98,7 +98,8 @@ The output directory contains:
 | `col_<TF>.tsv` | Results separated by TF collection |
 | `lolaLocResults.RDS` | Enrichment results as an R object |
 | `cell_summary` | Unique cell-type values in the result table |
-| `allEnrichments_swarm.pdf` and `allEnrichments_swarm.pdf.png` | Distributed swarm plot with TFBS dataset names on the x-axis |
+| `allEnrichments_swarm.pdf` and `allEnrichments_swarm.pdf.png` | Swarm plot of all reference datasets, coloured by the top 10 TF collections, `Other` and `N.S.` |
+| `allEnrichments_interactive_swarm.html` | Interactive swarm plot with the same point positions and metadata in point tooltips |
 | `all_enrichment_beeswarmplot.png` and `.pdf` | Static beeswarm figures for the top TF collections |
 | `Unibind_enrichment_ranking.png` | Static ranking figure |
 | `all_enrichment_interactive_beeswarmplot.html` | Interactive beeswarm with metadata in point tooltips |
@@ -122,7 +123,9 @@ Open the interactive HTML files in a browser and hover over points to inspect in
 
 Interactive HTML uses `plotly::partial_bundle` to keep each plot in one self-contained file while including only necessary Plotly components. This reduces HTML size without changing enrichment results or interactive tooltips.
 
-PNG previews use R's optimized `ragg` encoder at 300 dpi. The dense point layer in the distributed swarm PDF is rasterized at 300 dpi while axes and labels remain vector-based. The beeswarm PDF stays fully vector-based because rasterization made it larger. These settings reduce file size without lowering resolution or changing enrichment results.
+The swarm plot reproduces the original `swarm_plot.py` seaborn figure in R: one swarm of all datasets with `userSet == 1`, coloured by the first 10 significant TF collections in table order, `Other` and `N.S.` (`pValueLog < 2`), using the Paired palette. Points are placed with an R port of seaborn's swarm algorithm on a fixed 4.96 x 3.696 inch panel, the default Matplotlib axes size, because swarm placement depends on the physical marker and panel size. As in seaborn, points that do not fit in the swarm width are drawn on its edges. For the Fleischer example, the R positions are identical to seaborn 0.13.2's swarm algorithm when ties are broken in table order; the original Python figure breaks ties with NumPy's unstable default sort, so individual points can sit at mirrored or neighbouring positions.
+
+PNG previews use R's optimized `ragg` encoder at 300 dpi. The dense point layer in the swarm PDF is rasterized at 300 dpi while axes and labels remain vector-based. The beeswarm PDF stays fully vector-based because rasterization made it larger. These settings reduce file size without lowering resolution or changing enrichment results.
 
 ## Validation example
 
@@ -144,17 +147,18 @@ These are the first three rows in the validated `allEnrichments.tsv` output:
 
 | Output | What to show |
 |---|---|
-| `allEnrichments_swarm.pdf.png` | All reference datasets distributed by collection. The x-axis shows TFBS datasets and the y-axis shows `-log10(p-value)`. |
+| `allEnrichments_swarm.pdf.png` | All reference datasets in one swarm, coloured by collection. The y-axis shows `-log10(p-value)`; datasets with `pValueLog < 2` are shown as `N.S.`. |
 | `all_enrichment_beeswarmplot.png` | The leading TF collections, with one point per reference experiment. Higher points have smaller p-values. |
 | `Unibind_enrichment_ranking.png` | P-value rank on the x-axis and significance on the y-axis, useful for comparing leading results with weaker associations. |
+| `allEnrichments_interactive_swarm.html` | Hover over swarm points to see the real collection behind `Other` and `N.S.`, significance, odds ratio, support, cell type, treatment and `dbSet`. Click legend entries to hide or show collections, and zoom in to separate the stacked points on the swarm edges. |
 | `all_enrichment_interactive_beeswarmplot.html` | Hover over points to inspect TF, significance, cell type, and treatment. |
 | `Unibind_enrichment_interactive_ranking.html` | Inspect ranked datasets and their metadata interactively. |
 
-Start with `allEnrichments.tsv` for exact values, then use the distributed swarm to compare TF collections and the ranking plot to show the full distribution. Open the HTML files in a browser to inspect individual reference experiments.
+Start with `allEnrichments.tsv` for exact values, then use the swarm plot to compare TF collections and the ranking plot to show the full distribution. Open the HTML files in a browser to inspect individual reference experiments.
 
-### Distributed swarm plot
+### Swarm plot
 
-![Distributed UniBind swarm plot](img/allEnrichments_swarm.pdf.png)
+![UniBind swarm plot](img/allEnrichments_swarm.pdf.png)
 
 ### Ranking plot
 
@@ -192,6 +196,7 @@ unibind_raw_project/
         ├── cell_summary
         ├── allEnrichments_swarm.pdf
         ├── allEnrichments_swarm.pdf.png
+        ├── allEnrichments_interactive_swarm.html
         ├── all_enrichment_beeswarmplot.png
         ├── all_enrichment_beeswarmplot.pdf
         ├── all_enrichment_interactive_beeswarmplot.html
